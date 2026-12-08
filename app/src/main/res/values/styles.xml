@@ -1,6 +1,12 @@
 <resources>
 
-    <!-- Compose draws every screen; the window theme only colours the launch window. -->
-    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Compose draws every screen. The window theme only colours the launch window and the
+         platform widgets in the privacy policy's WebView. -->
+    <style name="Base.AppTheme" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="AppTheme" parent="Base.AppTheme">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorAccent">?android:attr/textColorPrimary</item>
+    </style>
 
 </resources>

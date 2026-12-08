@@ -1,5 +1,5 @@
 <resources>
 
-    <style name="AppTheme" parent="android:Theme.Material.NoActionBar" />
+    <style name="Base.AppTheme" parent="android:Theme.Material.NoActionBar" />
 
 </resources>
