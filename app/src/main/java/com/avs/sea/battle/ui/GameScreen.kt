@@ -339,6 +339,7 @@ private fun PersonBoard(
         onCellTap = onCellClick,
         modifier = modifier,
         style = style,
+        lastShot = uiState.lastComputerShot,
         onGridPlaced = onGridPlaced,
     )
 }
