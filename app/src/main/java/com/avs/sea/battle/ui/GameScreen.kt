@@ -63,7 +63,11 @@ import com.avs.sea.battle.ui.theme.SeaBattleTheme
 
 private val MENU_BUTTON_SIZE = 48.dp
 private const val LANDSCAPE_GAP_SQUARES = 2
-private val ACTION_AREA_HEIGHT = 56.dp
+// The portrait game sits a little below the top, clear of the status bar and camera on short
+// screens where the boards fill the height. The New game strip below gives up the same height,
+// so the boards keep their size; it still fits the one-line button up to about 1.3x font size.
+private val PORTRAIT_BATTLE_TOP_MARGIN = 12.dp
+private val ACTION_AREA_HEIGHT = 44.dp
 
 private val LANDSCAPE_ACTION_AREA_HEIGHT = 44.dp
 
@@ -131,12 +135,13 @@ fun GameScreen(
                 if (isLandscape) {
                     StatusText(uiState.statusResId, Modifier.padding(top = 2.dp, start = MENU_BUTTON_SIZE, end = MENU_BUTTON_SIZE))
                 }
+                val topMargin = if (isLandscape) Modifier else Modifier.padding(top = PORTRAIT_BATTLE_TOP_MARGIN)
                 Boards(
                     uiState,
                     isLandscape,
                     onComputerCellClick,
                     onGridPlaced,
-                    Modifier.weight(1f).fillMaxWidth(),
+                    Modifier.weight(1f).fillMaxWidth().then(topMargin),
                 )
                 // The button area keeps its height through the battle, so the boards don't move
                 // when New game appears; in landscape it grows with the font so the label fits.
