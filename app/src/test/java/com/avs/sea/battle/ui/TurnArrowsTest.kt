@@ -11,6 +11,14 @@ import kotlin.math.hypot
 class TurnArrowsTest {
 
     @Test
+    fun arrowsPointFromOneBoardToTheOther() {
+        assertEquals(ArrowDirection.DOWN, arrowTowardComputer(isLandscape = false))
+        assertEquals(ArrowDirection.UP, arrowTowardPlayer(isLandscape = false))
+        assertEquals(ArrowDirection.RIGHT, arrowTowardComputer(isLandscape = true))
+        assertEquals(ArrowDirection.LEFT, arrowTowardPlayer(isLandscape = true))
+    }
+
+    @Test
     fun activeArrowPointsAtTheBoardBeingShotAt() {
         assertEquals(ArrowDirection.DOWN, activeArrowDirection(GamePhase.BATTLE, isLandscape = false))
         assertEquals(ArrowDirection.UP, activeArrowDirection(GamePhase.COMPUTER_TURN, isLandscape = false))

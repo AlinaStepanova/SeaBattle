@@ -1,14 +1,14 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 
 buildscript {
-    ext.kotlin_version = '2.4.21'
+    ext.kotlin_version = '2.5.0'
     repositories {
         google()
         mavenCentral()
         
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:9.5.1'
+        classpath 'com.android.tools.build:gradle:9.5.3'
         // AGP's built-in Kotlin uses the Kotlin Gradle plugin from this classpath; pin it so the
         // Kotlin compiler always matches the Compose compiler plugin below.
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
