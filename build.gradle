@@ -8,7 +8,7 @@ buildscript {
         
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:9.5.1'
+        classpath 'com.android.tools.build:gradle:9.5.3'
         // AGP's built-in Kotlin uses the Kotlin Gradle plugin from this classpath; pin it so the
         // Kotlin compiler always matches the Compose compiler plugin below.
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
