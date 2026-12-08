@@ -10,31 +10,30 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    compileSdk 37
+    compileSdk = 37
     defaultConfig {
-        applicationId "com.avs.sea.battle"
-        minSdkVersion 23
-        targetSdkVersion 37
-        versionCode 19
-        versionName "1.1.0"
-        vectorDrawables.useSupportLibrary = true
+        applicationId = "com.avs.sea.battle"
+        minSdk = 23
+        targetSdk = 37
+        versionCode = 19
+        versionName = "1.1.0"
         resourceConfigurations += ['en', 'uk', 'ru']
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
         release {
             if (keystorePropertiesFile.exists()) {
-                keyPassword keystoreProperties['keyPassword']
-                keyAlias keystoreProperties['keyAlias']
-                storeFile file(keystoreProperties['storeFile'])
-                storePassword keystoreProperties['storePassword']
+                keyPassword = keystoreProperties['keyPassword']
+                keyAlias = keystoreProperties['keyAlias']
+                storeFile = file(keystoreProperties['storeFile'])
+                storePassword = keystoreProperties['storePassword']
             }
         }
     }
     buildTypes {
         release {
-            minifyEnabled true
-            shrinkResources true
+            minifyEnabled = true
+            shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
@@ -42,14 +41,13 @@ android {
         compose = true
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
-    namespace 'com.avs.sea.battle'
+    namespace = 'com.avs.sea.battle'
 }
 
 dependencies {
-    implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'androidx.core:core-ktx:1.19.1'
 
