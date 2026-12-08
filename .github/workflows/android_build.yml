@@ -17,21 +17,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Validate Gradle Wrapper
+        uses: gradle/actions/wrapper-validation@v5
+
       - name: Set up Java
         uses: actions/setup-java@v6
         with:
           java-version: 17
           distribution: "temurin"
+          cache: gradle
 
-      - name: Restore Cache
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
       - name: Run Debug Tests
         run: ./gradlew testDebugUnitTest --continue
 
@@ -50,21 +45,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Validate Gradle Wrapper
+        uses: gradle/actions/wrapper-validation@v5
+
       - name: Set up Java
         uses: actions/setup-java@v6
         with:
           java-version: 17
           distribution: "temurin"
+          cache: gradle
 
-      - name: Restore Cache
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
       - name: Run Debug Lint
         run: ./gradlew lintDebug
 
@@ -83,21 +73,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Validate Gradle Wrapper
+        uses: gradle/actions/wrapper-validation@v5
+
       - name: Set up Java
         uses: actions/setup-java@v6
         with:
           java-version: 17
           distribution: "temurin"
+          cache: gradle
 
-      - name: Restore Cache
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
       - name: Assemble Debug
         run: ./gradlew assembleDebug
 
