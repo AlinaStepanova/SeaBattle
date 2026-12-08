@@ -17,7 +17,6 @@ android {
         targetSdk = 37
         versionCode = 19
         versionName = "1.1.0"
-        resourceConfigurations += ['en', 'uk', 'ru']
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -36,6 +35,9 @@ android {
             shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+    }
+    androidResources {
+        localeFilters += ['en', 'uk', 'ru']
     }
     buildFeatures {
         compose = true
