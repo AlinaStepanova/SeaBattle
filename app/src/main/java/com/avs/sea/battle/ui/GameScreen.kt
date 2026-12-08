@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.width
@@ -63,13 +62,11 @@ import com.avs.sea.battle.ui.theme.SeaBattleTheme
 
 private val MENU_BUTTON_SIZE = 48.dp
 private const val LANDSCAPE_GAP_SQUARES = 2
-// The portrait game sits a little below the top, clear of the status bar and camera on short
-// screens where the boards fill the height. The New game strip below gives up the same height,
-// so the boards keep their size; it still fits the one-line button up to about 1.3x font size.
+// Extra room between the status bar and the portrait game, which otherwise starts right below
+// it on short screens where the boards fill the height. At the normal font size the New game
+// strip is as much shorter than the old 56dp, so the boards keep their size there.
 private val PORTRAIT_BATTLE_TOP_MARGIN = 12.dp
 private val ACTION_AREA_HEIGHT = 44.dp
-
-private val LANDSCAPE_ACTION_AREA_HEIGHT = 44.dp
 
 // A portrait fleet row and its space to the board.
 private val FLEET_ROW_SLOT = 20.dp
@@ -135,21 +132,16 @@ fun GameScreen(
                 if (isLandscape) {
                     StatusText(uiState.statusResId, Modifier.padding(top = 2.dp, start = MENU_BUTTON_SIZE, end = MENU_BUTTON_SIZE))
                 }
-                val topMargin = if (isLandscape) Modifier else Modifier.padding(top = PORTRAIT_BATTLE_TOP_MARGIN)
                 Boards(
                     uiState,
                     isLandscape,
                     onComputerCellClick,
                     onGridPlaced,
-                    Modifier.weight(1f).fillMaxWidth().then(topMargin),
+                    Modifier.weight(1f).fillMaxWidth(),
                 )
                 // The button area keeps its height through the battle, so the boards don't move
-                // when New game appears; in landscape it grows with the font so the label fits.
-                val actionArea = if (isLandscape) {
-                    Modifier.height(LANDSCAPE_ACTION_AREA_HEIGHT * maxOf(1f, LocalDensity.current.fontScale))
-                } else {
-                    Modifier.heightIn(min = ACTION_AREA_HEIGHT)
-                }
+                // when New game appears.
+                val actionArea = Modifier.height(actionAreaHeight(LocalDensity.current.fontScale))
                 Box(Modifier.fillMaxWidth().then(actionArea), contentAlignment = Alignment.Center) {
                     ActionArea(uiState, onNewGame)
                 }
@@ -250,7 +242,7 @@ private fun Boards(
     modifier: Modifier = Modifier,
 ) {
     val style = if (isLandscape) BoardStyle.Landscape else BoardStyle.Portrait
-    val padding = if (isLandscape) Modifier.padding(vertical = 4.dp) else Modifier
+    val padding = if (isLandscape) Modifier.padding(vertical = 4.dp) else Modifier.padding(top = PORTRAIT_BATTLE_TOP_MARGIN)
     BoxWithConstraints(modifier.then(padding), contentAlignment = Alignment.Center) {
         when {
             isLandscape -> {
@@ -478,6 +470,10 @@ internal fun landscapeBoardsLayout(maxWidth: Dp, maxHeight: Dp): LandscapeBoards
     }
     return LandscapeBoardsLayout(boardSize = 0.dp, gap = 0.dp)
 }
+
+// The New game strip below the boards, in both orientations. It grows with the font, so it always
+// holds the one-line button and never has to grow when the button appears.
+internal fun actionAreaHeight(fontScale: Float): Dp = ACTION_AREA_HEIGHT * maxOf(1f, fontScale)
 
 internal data class PortraitBoardsLayout(val boardSize: Dp, val gap: Dp)
 
