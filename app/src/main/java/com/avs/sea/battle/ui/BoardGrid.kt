@@ -21,6 +21,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -66,6 +67,7 @@ fun LabeledBoard(
     modifier: Modifier = Modifier,
     rejected: List<Coordinate> = emptyList(),
     style: BoardStyle = BoardStyle.Portrait,
+    lastShot: Coordinate? = null,
     onGridPlaced: (Rect) -> Unit = {},
 ) {
     val labelStyle = TextStyle(
@@ -100,6 +102,7 @@ fun LabeledBoard(
                         dots = dots,
                         highlighted = highlighted,
                         rejected = rejected,
+                        lastShot = lastShot,
                         onCellTap = onCellTap,
                         modifier = Modifier
                             .size(boardSide)
@@ -122,6 +125,7 @@ fun BoardGrid(
     modifier: Modifier = Modifier,
     rejected: List<Coordinate> = emptyList(),
     style: BoardStyle = BoardStyle.Portrait,
+    lastShot: Coordinate? = null,
 ) {
     val colors = SeaBattleTheme.colors
     val tapModifier = if (onCellTap != null) {
@@ -164,6 +168,14 @@ fun BoardGrid(
             hitCrossStrokes(cell).forEach { (start, end) ->
                 drawLine(colors.hit, corner + start, corner + end, hitStrokeWidth(cell), cap = StrokeCap.Round)
             }
+        }
+        lastShot?.let { shot ->
+            drawCircle(
+                color = colors.foreground,
+                radius = lastShotRingRadius(cell),
+                center = Offset(shot.y * cell + cell / 2, shot.x * cell + cell / 2),
+                style = Stroke(width = lastShotRingStrokeWidth(cell)),
+            )
         }
     }
 }
@@ -215,3 +227,12 @@ internal fun hitCrossStrokes(cell: Float): List<Pair<Offset, Offset>> {
 private const val HIT_CROSS_TO_CELL = 0.8f
 
 internal fun dotRadiusFor(cellSize: Float, style: BoardStyle): Float = cellSize * style.dotRadiusToCell
+
+// The computer's latest shot is ringed in pencil, inside its own cell so neighbouring marks stay
+// clear, and thinner than the red cross so a hit still reads as a hit.
+internal fun lastShotRingRadius(cell: Float): Float = cell * LAST_SHOT_RING_RADIUS_TO_CELL
+
+internal fun lastShotRingStrokeWidth(cell: Float): Float = cell * LAST_SHOT_RING_STROKE_TO_CELL
+
+private const val LAST_SHOT_RING_RADIUS_TO_CELL = 0.4f
+private const val LAST_SHOT_RING_STROKE_TO_CELL = 0.04f
