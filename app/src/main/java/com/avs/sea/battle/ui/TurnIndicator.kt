@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -50,9 +51,9 @@ internal fun TurnIndicator(phase: GamePhase, isLandscape: Boolean, modifier: Mod
         Box(modifier)
         return
     }
-    val towardComputer = if (isLandscape) ArrowDirection.RIGHT else ArrowDirection.DOWN
-    val towardPlayer = if (isLandscape) ArrowDirection.LEFT else ArrowDirection.UP
-    val turn = stringResource(if (active == towardComputer) R.string.turn_yours_text else R.string.turn_opponent_text)
+    val towardComputer = arrowTowardComputer(isLandscape)
+    val towardPlayer = arrowTowardPlayer(isLandscape)
+    val turn = stringResource(if (phase == GamePhase.BATTLE) R.string.turn_yours_text else R.string.turn_opponent_text)
     // TalkBack users get the turn change the battle status text used to give them.
     Box(
         modifier
@@ -89,7 +90,11 @@ private fun TurnArrow(direction: ArrowDirection, isActive: Boolean) {
         Modifier
             .size(TURN_ARROW_SIZE)
             .testTag(turnArrowTag(direction))
-            .semantics { selected = isActive }
+            // The indicator already announces the turn; the arrows alone would read as "Selected".
+            .semantics {
+                selected = isActive
+                hideFromAccessibility()
+            }
     ) {
         val color = pen.copy(alpha = FAINT_ARROW_ALPHA + (1f - FAINT_ARROW_ALPHA) * emphasis)
         val stroke = size.width * (FAINT_ARROW_STROKE + (ACTIVE_ARROW_STROKE - FAINT_ARROW_STROKE) * emphasis)
@@ -99,11 +104,18 @@ private fun TurnArrow(direction: ArrowDirection, isActive: Boolean) {
     }
 }
 
-// The active arrow points at the board being shot at: the computer's board (below in portrait,
-// to the right in landscape) on the player's turn, the player's own board on the computer's turn.
+// The computer's board is below the player's in portrait and to its right in landscape.
+internal fun arrowTowardComputer(isLandscape: Boolean): ArrowDirection =
+    if (isLandscape) ArrowDirection.RIGHT else ArrowDirection.DOWN
+
+internal fun arrowTowardPlayer(isLandscape: Boolean): ArrowDirection =
+    if (isLandscape) ArrowDirection.LEFT else ArrowDirection.UP
+
+// The active arrow points at the board being shot at: the computer's board on the player's turn,
+// the player's own board on the computer's turn.
 internal fun activeArrowDirection(phase: GamePhase, isLandscape: Boolean): ArrowDirection? = when (phase) {
-    GamePhase.BATTLE -> if (isLandscape) ArrowDirection.RIGHT else ArrowDirection.DOWN
-    GamePhase.COMPUTER_TURN -> if (isLandscape) ArrowDirection.LEFT else ArrowDirection.UP
+    GamePhase.BATTLE -> arrowTowardComputer(isLandscape)
+    GamePhase.COMPUTER_TURN -> arrowTowardPlayer(isLandscape)
     GamePhase.PLACING, GamePhase.OVER -> null
 }
 

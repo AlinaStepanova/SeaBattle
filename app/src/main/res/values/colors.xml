@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="colorPrimaryDark">#808080</color>
+    <!-- The notebook paper from SeaBattleTheme, so the launch window matches the game. -->
+    <color name="paper">#FFFCFBF6</color>
 </resources>
