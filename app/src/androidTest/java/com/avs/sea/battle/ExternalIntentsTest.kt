@@ -22,8 +22,7 @@ class ExternalIntentsTest {
     fun moreAppsSearchesTheDeveloperInTheStore() {
         val intent = openMarket(showAppsList = true)
         assertEquals(Intent.ACTION_VIEW, intent.action)
-        assertEquals("pub:Alina Stepanova", intent.data?.getQueryParameter("q"))
-        assertEquals("market", intent.data?.scheme)
+        assertEquals(Uri.parse("market://search?q=pub:Alina Stepanova"), intent.data)
     }
 
     @Test

@@ -53,7 +53,7 @@ internal fun TurnIndicator(phase: GamePhase, isLandscape: Boolean, modifier: Mod
     }
     val towardComputer = arrowTowardComputer(isLandscape)
     val towardPlayer = arrowTowardPlayer(isLandscape)
-    val turn = stringResource(if (active == towardComputer) R.string.turn_yours_text else R.string.turn_opponent_text)
+    val turn = stringResource(if (phase == GamePhase.BATTLE) R.string.turn_yours_text else R.string.turn_opponent_text)
     // TalkBack users get the turn change the battle status text used to give them.
     Box(
         modifier

@@ -160,10 +160,10 @@ class GameScreenSpacingTest {
 
     @Test
     fun battleShowsNoActionButtons() {
-        val screenState = mutableStateOf(GameUiState(phase = GamePhase.BATTLE, statusResId = null))
+        val screenState = mutableStateOf(BATTLE_WITH_FLEETS)
         setGameScreen(isLandscape = false, screenState = screenState)
         assertNoTextButtons()
-        screenState.value = GameUiState(phase = GamePhase.COMPUTER_TURN, statusResId = null)
+        screenState.value = BATTLE_WITH_FLEETS.copy(phase = GamePhase.COMPUTER_TURN)
         composeTestRule.waitForIdle()
         assertNoTextButtons()
     }
@@ -369,7 +369,7 @@ class GameScreenSpacingTest {
 
     @Test
     fun newGameConfirmationShowsBothChoices() {
-        setGameScreen(isLandscape = false, uiState = GameUiState(phase = GamePhase.BATTLE, showNewGameConfirmation = true))
+        setGameScreen(isLandscape = false, uiState = BATTLE_WITH_FLEETS.copy(showNewGameConfirmation = true))
         composeTestRule.onNodeWithText(string(R.string.new_game_dialog_title)).assertExists()
         composeTestRule.onNodeWithText(string(R.string.dialog_yes)).assertExists()
         composeTestRule.onNodeWithText(string(R.string.dialog_no)).assertExists()
@@ -377,7 +377,7 @@ class GameScreenSpacingTest {
 
     @Test
     fun menuOffersNewGame() {
-        setGameScreen(isLandscape = false, uiState = GameUiState(phase = GamePhase.BATTLE))
+        setGameScreen(isLandscape = false, uiState = BATTLE_WITH_FLEETS)
         composeTestRule.onNodeWithContentDescription(string(R.string.more_settings)).performClick()
         composeTestRule.onNodeWithText(string(R.string.new_game_text)).assertExists()
     }
