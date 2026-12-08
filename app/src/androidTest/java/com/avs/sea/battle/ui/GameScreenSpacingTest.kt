@@ -279,6 +279,12 @@ class GameScreenSpacingTest {
     }
 
     @Test
+    fun shortPortraitNewGameIsNotCutOffWithTheLargestFont() {
+        setShortPortraitScreen(uiState = GAME_OVER_STATE, fontScale = 2f)
+        assertFalse("New game is cut off", textIsCutOff(string(R.string.new_game_text)))
+    }
+
+    @Test
     fun shortPortraitBoardsStayPutWhenTheGameEnds() = assertShortPortraitBoardsStayPut(fontScale = 1f)
 
     @Test
@@ -287,11 +293,12 @@ class GameScreenSpacingTest {
     @Test
     fun shortPortraitBoardsStayPutWhenTheGameEndsWithTheLargestFont() = assertShortPortraitBoardsStayPut(fontScale = 2f)
 
-    private fun setShortPortraitScreen() = setGameScreen(
+    private fun setShortPortraitScreen(uiState: GameUiState = BATTLE_WITH_FLEETS, fontScale: Float = 1f) = setGameScreen(
         isLandscape = false,
-        uiState = BATTLE_WITH_FLEETS,
+        uiState = uiState,
         width = SMALL_PHONE_SHORT_SIDE,
         height = SMALL_PHONE_LONG_SIDE,
+        fontScale = fontScale,
         ignoreSystemBars = true,
     )
 
