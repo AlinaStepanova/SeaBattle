@@ -126,6 +126,15 @@ class TurnIndicatorTest {
         indicator.assertContentDescriptionEquals(string(R.string.turn_opponent_text))
     }
 
+    @Test
+    fun talkBackSkipsTheArrowsThemselves() {
+        setScreen(isLandscape = false, phase = GamePhase.BATTLE)
+        listOf(ArrowDirection.DOWN, ArrowDirection.UP).forEach { direction ->
+            composeTestRule.onNodeWithTag(turnArrowTag(direction))
+                .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.HideFromAccessibility))
+        }
+    }
+
     private fun assertActive(active: ArrowDirection, inactive: ArrowDirection) {
         composeTestRule.onNodeWithTag(turnArrowTag(active)).assertIsSelected()
         composeTestRule.onNodeWithTag(turnArrowTag(inactive)).assertIsNotSelected()
