@@ -1,7 +1,9 @@
 package com.avs.sea.battle.ui
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.avs.sea.battle.battle_field.Coordinate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -26,6 +28,14 @@ class BoardLayoutTest {
     @Test
     fun boardSideIsNeverNegativeWhenSpaceIsSmallerThanLabels() {
         assertEquals(0.dp, boardSideFor(maxWidth = 10.dp, maxHeight = 10.dp))
+    }
+
+    // A coordinate is (row, column): rows run down the board, columns across it.
+    @Test
+    fun cellCornerPutsRowsDownAndColumnsAcross() {
+        assertEquals(Offset(50f, 20f), cellCorner(Coordinate(2, 5), cell = 10f))
+        assertEquals(Offset.Zero, cellCorner(Coordinate(0, 0), cell = 10f))
+        assertEquals(Offset(90f, 90f), cellCorner(Coordinate(9, 9), cell = 10f))
     }
 
     @Test

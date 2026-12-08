@@ -2,6 +2,9 @@ package com.avs.sea.battle.ui
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import com.avs.sea.battle.battle_field.Coordinate
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -27,8 +30,8 @@ internal fun lastShotRingPath(cell: Float): Path = Path().apply {
     }
 }
 
-// Thinner than the red cross so a hit still reads as a hit.
-internal fun lastShotRingStrokeWidth(cell: Float): Float = cell * RING_STROKE_TO_CELL
+// Thinner than the red cross so a hit still reads as a hit, but never as thin as a grid line.
+internal fun lastShotRingStrokeWidth(cell: Float): Float = (cell * RING_STROKE_TO_CELL).coerceAtLeast(MIN_RING_STROKE)
 
 private const val RING_POINTS = 72
 private const val RING_RADIUS_TO_CELL = 0.36f
@@ -38,3 +41,8 @@ private const val RING_DRIFT = 0.08f
 private const val RING_WIDTH_SCALE = 1.06f
 private const val RING_HEIGHT_SCALE = 0.94f
 private const val RING_STROKE_TO_CELL = 0.04f
+private const val MIN_RING_STROKE = 2f
+
+// Lets tests see which cell is ringed; accessibility services don't read custom keys.
+internal val LastShotKey = SemanticsPropertyKey<Coordinate>("LastShot")
+internal var SemanticsPropertyReceiver.lastShot by LastShotKey

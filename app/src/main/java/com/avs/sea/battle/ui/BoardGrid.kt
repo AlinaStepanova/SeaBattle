@@ -32,6 +32,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -142,12 +143,13 @@ fun BoardGrid(
     } else {
         Modifier
     }
-    Canvas(modifier = modifier.aspectRatio(1f).testTag(BOARD_GRID_TAG).then(tapModifier)) {
+    val lastShotModifier = if (lastShot != null) Modifier.semantics { this.lastShot = lastShot } else Modifier
+    Canvas(modifier = modifier.aspectRatio(1f).testTag(BOARD_GRID_TAG).then(lastShotModifier).then(tapModifier)) {
         val cell = size.width / SQUARES_COUNT
         val stroke = 1f
         val hatch = hatchStrokes(cell)
         ships.forEach { ship ->
-            val corner = Offset(ship.y * cell, ship.x * cell)
+            val corner = cellCorner(ship, cell)
             hatch.forEach { (start, end) ->
                 drawLine(colors.shipHatch, corner + start, corner + end, stroke * 2f, cap = StrokeCap.Round)
             }
@@ -162,17 +164,13 @@ fun BoardGrid(
             drawCircle(
                 color = colors.foreground,
                 radius = dotRadiusFor(cell, style),
-                center = Offset(dot.y * cell + cell / 2, dot.x * cell + cell / 2),
+                center = cellCorner(dot, cell) + Offset(cell / 2, cell / 2),
             )
         }
-        crosses.forEach { cross ->
-            val corner = Offset(cross.y * cell, cross.x * cell)
-            hitCrossStrokes(cell).forEach { (start, end) ->
-                drawLine(colors.hit, corner + start, corner + end, hitStrokeWidth(cell), cap = StrokeCap.Round)
-            }
-        }
+        // Under the crosses, so a hit keeps its red cross on top.
         lastShot?.let { shot ->
-            translate(left = shot.y * cell, top = shot.x * cell) {
+            val corner = cellCorner(shot, cell)
+            translate(left = corner.x, top = corner.y) {
                 drawPath(
                     path = lastShotRingPath(cell),
                     color = colors.foreground,
@@ -184,11 +182,17 @@ fun BoardGrid(
                 )
             }
         }
+        crosses.forEach { cross ->
+            val corner = cellCorner(cross, cell)
+            hitCrossStrokes(cell).forEach { (start, end) ->
+                drawLine(colors.hit, corner + start, corner + end, hitStrokeWidth(cell), cap = StrokeCap.Round)
+            }
+        }
     }
 }
 
 private fun DrawScope.fillCell(coordinate: Coordinate, cell: Float, color: Color) {
-    drawRect(color = color, topLeft = Offset(coordinate.y * cell, coordinate.x * cell), size = Size(cell, cell))
+    drawRect(color = color, topLeft = cellCorner(coordinate, cell), size = Size(cell, cell))
 }
 
 @Preview(showBackground = true)
@@ -234,3 +238,6 @@ internal fun hitCrossStrokes(cell: Float): List<Pair<Offset, Offset>> {
 private const val HIT_CROSS_TO_CELL = 0.8f
 
 internal fun dotRadiusFor(cellSize: Float, style: BoardStyle): Float = cellSize * style.dotRadiusToCell
+
+// A coordinate is (row, column), so the row goes down the board and the column across it.
+internal fun cellCorner(coordinate: Coordinate, cell: Float): Offset = Offset(coordinate.y * cell, coordinate.x * cell)

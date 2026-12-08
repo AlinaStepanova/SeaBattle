@@ -61,6 +61,14 @@ class LastShotRingTest {
         assertTrue(stroke >= 2f)
     }
 
+    // Small phones in landscape have cells of 30px and less.
+    @Test
+    fun ringStaysBolderThanAGridLineOnSmallCells() {
+        listOf(20f, 30f, 45f).forEach { small ->
+            assertTrue("ring is too thin on a $small px cell", lastShotRingStrokeWidth(small) >= 2f)
+        }
+    }
+
     @Test
     fun ringIsLighterThanAHitCrossSoTheHitStaysTheMainMark() {
         assertTrue(stroke < hitStrokeWidth(cell))
@@ -72,6 +80,6 @@ class LastShotRingTest {
             assertEquals(small.x * 2, large.x, 0.001f)
             assertEquals(small.y * 2, large.y, 0.001f)
         }
-        assertEquals(lastShotRingStrokeWidth(40f) * 2, lastShotRingStrokeWidth(80f), 0.001f)
+        assertEquals(lastShotRingStrokeWidth(60f) * 2, lastShotRingStrokeWidth(120f), 0.001f)
     }
 }
