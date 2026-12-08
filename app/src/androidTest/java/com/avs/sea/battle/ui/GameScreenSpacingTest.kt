@@ -260,6 +260,56 @@ class GameScreenSpacingTest {
     @Test
     fun landscapeBoardsStayPutWhenTheGameEnds() = assertBoardsStayPutWhenTheGameEnds(isLandscape = true)
 
+    // On short screens, such as Samsungs with the navigation buttons, the portrait boards fill the
+    // height, so without the top margin your fleet would start right below the status bar.
+    @Test
+    fun shortPortraitScreenLeavesRoomBetweenTheStatusBarAndYourFleet() {
+        setShortPortraitScreen()
+        val gap = fleetRow(isOpponent = false).top - composeTestRule.onNodeWithTag(SCREEN_TAG).getBoundsInRoot().top
+        assertTrue("your fleet is $gap below the status bar", gap >= 11.5.dp)
+    }
+
+    // Only the game moves down; the menu keeps its place in the top corner.
+    @Test
+    fun shortPortraitScreenKeepsTheMenuInTheTopCorner() {
+        setShortPortraitScreen()
+        val menu = composeTestRule.onNodeWithContentDescription(string(R.string.more_settings)).getBoundsInRoot()
+        val gap = menu.top - composeTestRule.onNodeWithTag(SCREEN_TAG).getBoundsInRoot().top
+        assertTrue("the menu is $gap below the top", gap < 8.dp)
+    }
+
+    @Test
+    fun shortPortraitNewGameIsNotCutOffWithTheLargestFont() {
+        setShortPortraitScreen(uiState = GAME_OVER_STATE, fontScale = 2f)
+        assertFalse("New game is cut off", textIsCutOff(string(R.string.new_game_text)))
+    }
+
+    @Test
+    fun shortPortraitBoardsStayPutWhenTheGameEnds() = assertShortPortraitBoardsStayPut(fontScale = 1f)
+
+    @Test
+    fun shortPortraitBoardsStayPutWhenTheGameEndsWithALargerFont() = assertShortPortraitBoardsStayPut(fontScale = 1.3f)
+
+    @Test
+    fun shortPortraitBoardsStayPutWhenTheGameEndsWithTheLargestFont() = assertShortPortraitBoardsStayPut(fontScale = 2f)
+
+    private fun setShortPortraitScreen(uiState: GameUiState = BATTLE_WITH_FLEETS, fontScale: Float = 1f) = setGameScreen(
+        isLandscape = false,
+        uiState = uiState,
+        width = SMALL_PHONE_SHORT_SIDE,
+        height = SMALL_PHONE_LONG_SIDE,
+        fontScale = fontScale,
+        ignoreSystemBars = true,
+    )
+
+    private fun assertShortPortraitBoardsStayPut(fontScale: Float) = assertBoardsStayPutWhenTheGameEnds(
+        isLandscape = false,
+        width = SMALL_PHONE_SHORT_SIDE,
+        height = SMALL_PHONE_LONG_SIDE,
+        fontScale = fontScale,
+        ignoreSystemBars = true,
+    )
+
     @Test
     fun menuItemsAreAtLeastAsLargeAsTheStatusText() {
         setGameScreen(isLandscape = false)
@@ -390,9 +440,15 @@ class GameScreenSpacingTest {
     }
 
     // The game-over text and the New game button appear in slots the battle keeps free.
-    private fun assertBoardsStayPutWhenTheGameEnds(isLandscape: Boolean) {
+    private fun assertBoardsStayPutWhenTheGameEnds(
+        isLandscape: Boolean,
+        width: Dp = if (isLandscape) PHONE_LONG_SIDE else PHONE_SHORT_SIDE,
+        height: Dp = if (isLandscape) PHONE_SHORT_SIDE else PHONE_LONG_SIDE,
+        fontScale: Float = 1f,
+        ignoreSystemBars: Boolean = false,
+    ) {
         val screenState = mutableStateOf(BATTLE_WITH_FLEETS)
-        setGameScreen(isLandscape, screenState = screenState)
+        setGameScreen(isLandscape, width = width, height = height, fontScale = fontScale, ignoreSystemBars = ignoreSystemBars, screenState = screenState)
         val duringBattle = listOf(grid(PERSON), grid(COMPUTER))
         screenState.value = GAME_OVER_STATE
         composeTestRule.waitForIdle()
