@@ -63,7 +63,7 @@ class MainViewModelTest {
     fun battleShowsNoStatusText() {
         viewModel.onComputerBoardTap(viewModel.getComputerBattleField().getShipsCoordinates().first())
         assertNull(viewModel.uiState.value.statusResId)
-        viewModel.onComputerBoardTap(findFreeEmptyCell())
+        viewModel.onComputerBoardTap(viewModel.openWater())
         assertNull(viewModel.uiState.value.statusResId)
         testDispatcher.scheduler.advanceUntilIdle()
         assertNull(viewModel.uiState.value.statusResId)
@@ -71,7 +71,7 @@ class MainViewModelTest {
 
     @Test
     fun tappingAFreeEmptyCellFiresAndPassesTheTurn() {
-        val miss = findFreeEmptyCell()
+        val miss = viewModel.openWater()
         viewModel.onComputerBoardTap(miss)
         assertEquals(GamePhase.COMPUTER_TURN, viewModel.uiState.value.phase)
         assertTrue(miss in viewModel.uiState.value.computerBoardDots)
@@ -110,18 +110,18 @@ class MainViewModelTest {
 
     @Test
     fun aDoubleTapOnAMissFiresOnce() {
-        val miss = findFreeEmptyCell()
+        val miss = viewModel.openWater()
         viewModel.onComputerBoardTap(miss)
         val dotsAfterFirstTap = viewModel.uiState.value.computerBoardDots
         viewModel.onComputerBoardTap(miss)
-        viewModel.onComputerBoardTap(findFreeEmptyCell())
+        viewModel.onComputerBoardTap(viewModel.openWater())
         assertEquals(dotsAfterFirstTap, viewModel.uiState.value.computerBoardDots)
         assertEquals(GamePhase.COMPUTER_TURN, viewModel.uiState.value.phase)
     }
 
     @Test
     fun tapsDuringTheComputersTurnAreIgnored() {
-        viewModel.onComputerBoardTap(findFreeEmptyCell())
+        viewModel.onComputerBoardTap(viewModel.openWater())
         viewModel.onComputerBoardTap(viewModel.getComputerBattleField().getShipsCoordinates().first())
         assertEquals(emptyList<Coordinate>(), viewModel.uiState.value.computerBoardCrosses)
     }
@@ -140,7 +140,7 @@ class MainViewModelTest {
 
     @Test
     fun computerTurnEndsWithMissAndReturnsTurnToPerson() {
-        viewModel.onComputerBoardTap(findFreeEmptyCell())
+        viewModel.onComputerBoardTap(viewModel.openWater())
         testDispatcher.scheduler.advanceUntilIdle()
         assertEquals(GamePhase.BATTLE, viewModel.uiState.value.phase)
         assertNull(viewModel.uiState.value.statusResId)
@@ -161,7 +161,7 @@ class MainViewModelTest {
     @Test
     fun newGameDialogClosesWhenTheComputerWinsBehindIt() {
         while (viewModel.uiState.value.phase != GamePhase.OVER) {
-            viewModel.onComputerBoardTap(findFreeEmptyCell())
+            viewModel.onComputerBoardTap(viewModel.openWater())
             viewModel.onNewGameRequested()
             assertTrue(viewModel.uiState.value.showNewGameConfirmation)
             testDispatcher.scheduler.advanceUntilIdle()
@@ -276,20 +276,6 @@ class MainViewModelTest {
         val ALL_AFLOAT = listOf(4, 3, 3, 2, 2, 2, 1, 1, 1, 1).map { FleetShipUi(it, sunk = false) }
     }
 
-    private fun findFreeEmptyCell(): Coordinate {
-        val computerField = viewModel.getComputerBattleField()
-        val ships = computerField.getShipsCoordinates()
-        for (i in 0 until SQUARES_COUNT) {
-            for (j in 0 until SQUARES_COUNT) {
-                val cell = Coordinate(i, j)
-                if (ships.none { it.x == i && it.y == j } && computerField.isCellFreeToBeSelected(cell)) {
-                    return cell
-                }
-            }
-        }
-        throw IllegalStateException("Battle field has no free empty cells")
-    }
-
     private fun winGame() {
         val computerField = viewModel.getComputerBattleField()
         while (!computerField.isGameOver()) {
@@ -299,7 +285,7 @@ class MainViewModelTest {
 
     private fun loseGame() {
         while (viewModel.uiState.value.phase != GamePhase.OVER) {
-            viewModel.onComputerBoardTap(findFreeEmptyCell())
+            viewModel.onComputerBoardTap(viewModel.openWater())
             testDispatcher.scheduler.advanceUntilIdle()
         }
     }

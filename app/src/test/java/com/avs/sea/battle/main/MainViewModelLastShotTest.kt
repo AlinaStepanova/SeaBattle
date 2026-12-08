@@ -1,8 +1,6 @@
 package com.avs.sea.battle.main
 
 import com.avs.sea.battle.SECOND_IN_MILLIS
-import com.avs.sea.battle.SQUARES_COUNT
-import com.avs.sea.battle.battle_field.Coordinate
 import com.avs.sea.battle.ui.GamePhase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -44,7 +42,7 @@ class MainViewModelLastShotTest {
 
     @Test
     fun nothingIsMarkedWhileTheComputerIsStillAiming() {
-        viewModel.onComputerBoardTap(openWater())
+        viewModel.onComputerBoardTap(viewModel.openWater())
         assertEquals(GamePhase.COMPUTER_TURN, state.phase)
         assertNull(state.lastComputerShot)
     }
@@ -57,7 +55,7 @@ class MainViewModelLastShotTest {
         var hits = 0
         var misses = 0
         while (state.phase != GamePhase.OVER) {
-            viewModel.onComputerBoardTap(openWater())
+            viewModel.onComputerBoardTap(viewModel.openWater())
             while (state.phase == GamePhase.COMPUTER_TURN) {
                 val before = state
                 showNextComputerShot()
@@ -94,7 +92,7 @@ class MainViewModelLastShotTest {
     fun aMissByThePlayerClearsTheMarkUntilTheComputersNextShotAppears() {
         finishAComputerTurn()
         assertNotNull(state.lastComputerShot)
-        viewModel.onComputerBoardTap(openWater())
+        viewModel.onComputerBoardTap(viewModel.openWater())
         assertNull(state.lastComputerShot)
         showNextComputerShot()
         assertNotNull(state.lastComputerShot)
@@ -109,19 +107,12 @@ class MainViewModelLastShotTest {
     }
 
     private fun finishAComputerTurn() {
-        viewModel.onComputerBoardTap(openWater())
+        viewModel.onComputerBoardTap(viewModel.openWater())
         while (state.phase == GamePhase.COMPUTER_TURN) showNextComputerShot()
     }
 
     private fun showNextComputerShot() {
         testDispatcher.scheduler.advanceTimeBy(SECOND_IN_MILLIS)
         testDispatcher.scheduler.runCurrent()
-    }
-
-    private fun openWater(): Coordinate {
-        val field = viewModel.getComputerBattleField()
-        val ships = field.getShipsCoordinates()
-        return (0 until SQUARES_COUNT).flatMap { x -> (0 until SQUARES_COUNT).map { y -> Coordinate(x, y) } }
-            .first { it !in ships && field.isCellFreeToBeSelected(it) }
     }
 }
