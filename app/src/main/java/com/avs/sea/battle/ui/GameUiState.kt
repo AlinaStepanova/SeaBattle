@@ -22,6 +22,7 @@ data class GameUiState(
     val showNewGameConfirmation: Boolean = false,
     val personFleet: List<FleetShipUi> = emptyList(),
     val computerFleet: List<FleetShipUi> = emptyList(),
+    val lastComputerShot: Coordinate? = null,
 )
 
 data class FleetShipUi(val size: Int, val sunk: Boolean)

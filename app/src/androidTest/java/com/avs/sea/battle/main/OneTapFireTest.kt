@@ -42,13 +42,21 @@ class OneTapFireTest {
         composeTestRule.waitForIdle()
     }
 
-    // The computer answers a miss after a real-time delay, so only the lasting dot is checked here;
-    // the turn switch is covered by MainViewModelTest and TurnIndicatorTest.
     @Test
     fun oneTapOnTheComputersBoardFires() {
         val water = openWater()
         tapComputerCell(water)
         assertTrue("no dot at $water", water in state.computerBoardDots)
+    }
+
+    // The computer answers after a real-time delay, so the test waits for it rather than reading the
+    // short COMPUTER_TURN phase. Its turn ends with a miss, which leaves a dot on the player's board.
+    @Test
+    fun aMissHandsTheTurnToTheComputerAndBack() {
+        tapComputerCell(openWater())
+        composeTestRule.waitUntil(COMPUTER_TURN_TIMEOUT_MILLIS) {
+            state.phase == GamePhase.BATTLE && state.personBoardDots.isNotEmpty()
+        }
     }
 
     @Test
@@ -82,5 +90,6 @@ class OneTapFireTest {
 
     private companion object {
         const val COMPUTER = 1
+        const val COMPUTER_TURN_TIMEOUT_MILLIS = 30_000L
     }
 }

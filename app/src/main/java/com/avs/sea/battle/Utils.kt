@@ -2,11 +2,11 @@ package com.avs.sea.battle
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 
 fun openGmail(email: String, subject: String?): Intent {
     val intent = Intent(Intent.ACTION_SENDTO)
-    intent.setData(Uri.parse("mailto:"))
+    intent.setData("mailto:".toUri())
     intent.putExtra(Intent.EXTRA_EMAIL, arrayOf(email))
     intent.putExtra(Intent.EXTRA_SUBJECT, subject)
     return intent
@@ -24,9 +24,9 @@ fun getShareIntent(context: Context): Intent {
 
 fun openMarket(showAppsList: Boolean): Intent {
     val uri = if (showAppsList) {
-        Uri.parse("market://search?q=pub:$DEV_NAME")
+        "market://search?q=pub:$DEV_NAME".toUri()
     } else {
-        Uri.parse("market://details?id=$NAMESPACE")
+        "market://details?id=$NAMESPACE".toUri()
     }
     return Intent(Intent.ACTION_VIEW, uri)
 }

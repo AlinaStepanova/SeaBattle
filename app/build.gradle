@@ -10,47 +10,46 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    compileSdk 37
+    compileSdk = 37
     defaultConfig {
-        applicationId "com.avs.sea.battle"
-        minSdkVersion 23
-        targetSdkVersion 37
-        versionCode 19
-        versionName "1.1.0"
-        vectorDrawables.useSupportLibrary = true
-        resourceConfigurations += ['en', 'uk', 'ru']
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        applicationId = "com.avs.sea.battle"
+        minSdk = 23
+        targetSdk = 37
+        versionCode = 20
+        versionName = "1.2.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
         release {
             if (keystorePropertiesFile.exists()) {
-                keyPassword keystoreProperties['keyPassword']
-                keyAlias keystoreProperties['keyAlias']
-                storeFile file(keystoreProperties['storeFile'])
-                storePassword keystoreProperties['storePassword']
+                keyPassword = keystoreProperties['keyPassword']
+                keyAlias = keystoreProperties['keyAlias']
+                storeFile = file(keystoreProperties['storeFile'])
+                storePassword = keystoreProperties['storePassword']
             }
         }
     }
     buildTypes {
         release {
-            minifyEnabled true
-            shrinkResources true
+            minifyEnabled = true
+            shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+    }
+    androidResources {
+        localeFilters += ['en', 'uk', 'ru']
     }
     buildFeatures {
         compose = true
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
-    namespace 'com.avs.sea.battle'
+    namespace = 'com.avs.sea.battle'
 }
 
 dependencies {
-    implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'androidx.core:core-ktx:1.19.1'
 
     testImplementation 'junit:junit:4.13.2'
@@ -60,7 +59,7 @@ dependencies {
 
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0'
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0"
-    implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0"
+    implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.1"
 
     androidTestImplementation 'androidx.test:rules:1.7.0'
     implementation 'com.google.android.play:review:2.0.2'
@@ -73,7 +72,7 @@ dependencies {
     implementation 'androidx.compose.ui:ui-tooling-preview'
     implementation 'androidx.compose.material3:material3'
     implementation 'androidx.activity:activity-compose:1.13.0'
-    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.11.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.11.1'
     debugImplementation 'androidx.compose.ui:ui-tooling'
     debugImplementation 'androidx.compose.ui:ui-test-manifest'
     androidTestImplementation 'androidx.compose.ui:ui-test-junit4'

@@ -1,12 +1,12 @@
 <resources>
 
-    <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <!-- Customize your theme here. -->
-        <item name="colorPrimary">?attr/colorPrimary</item>
-        <item name="colorPrimaryDark">?attr/colorPrimaryDark</item>
-        <item name="colorAccent">?android:attr/textColorPrimary</item>
-        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    <!-- Compose draws every screen. The window theme only colours the launch window and the
+         platform widgets in the privacy policy's WebView. -->
+    <style name="Base.AppTheme" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="AppTheme" parent="Base.AppTheme">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorAccent">?android:attr/textColorPrimary</item>
     </style>
 
 </resources>

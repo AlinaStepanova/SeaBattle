@@ -166,7 +166,13 @@ class MainViewModel : ViewModel() {
     private fun fireAt(coordinate: Coordinate) {
         val result = computerBattleField.handleShot(coordinate)
         val missed = result == ShotResult.Miss
-        showShot(board = Player.COMPUTER, result, if (missed) GamePhase.COMPUTER_TURN else GamePhase.BATTLE)
+        // The player's shot clears the mark on the computer's last shot.
+        showShot(
+            board = Player.COMPUTER,
+            result = result,
+            phase = if (missed) GamePhase.COMPUTER_TURN else GamePhase.BATTLE,
+            lastComputerShot = null,
+        )
         when {
             missed -> playAsComputer()
             computerBattleField.isGameOver() -> endGame(isPersonWon = true)
@@ -174,12 +180,18 @@ class MainViewModel : ViewModel() {
     }
 
     private fun playAsComputer() {
-        val result = personBattleField.handleShot(shotManager.getCoordinateToShot())
+        val target = shotManager.getCoordinateToShot()
+        val result = personBattleField.handleShot(target)
         shotManager.handleShot(result)
         computerTurnJob = viewModelScope.launch {
             delay(SECOND_IN_MILLIS)
             val missed = result == ShotResult.Miss
-            showShot(board = Player.PERSON, result, if (missed) GamePhase.BATTLE else GamePhase.COMPUTER_TURN)
+            showShot(
+                board = Player.PERSON,
+                result = result,
+                phase = if (missed) GamePhase.BATTLE else GamePhase.COMPUTER_TURN,
+                lastComputerShot = target,
+            )
             when {
                 missed -> Unit
                 personBattleField.isGameOver() -> endGame(isPersonWon = false)
@@ -190,7 +202,7 @@ class MainViewModel : ViewModel() {
 
     // Redraws the board that was shot at. Only a sinking hit changes its fleet, so other shots keep
     // the same list and the fleet isn't redrawn.
-    private fun showShot(board: Player, result: ShotResult, phase: GamePhase) {
+    private fun showShot(board: Player, result: ShotResult, phase: GamePhase, lastComputerShot: Coordinate?) {
         val field = if (board == Player.COMPUTER) computerBattleField else personBattleField
         val crosses = field.getCrossesCoordinates()
         val dots = field.getDotsCoordinates()
@@ -201,12 +213,14 @@ class MainViewModel : ViewModel() {
                     computerBoardCrosses = crosses,
                     computerBoardDots = dots,
                     computerFleet = fleetAfterSinking ?: it.computerFleet,
+                    lastComputerShot = lastComputerShot,
                     phase = phase,
                 )
                 Player.PERSON -> it.copy(
                     personBoardCrosses = crosses,
                     personBoardDots = dots,
                     personFleet = fleetAfterSinking ?: it.personFleet,
+                    lastComputerShot = lastComputerShot,
                     phase = phase,
                 )
             }
